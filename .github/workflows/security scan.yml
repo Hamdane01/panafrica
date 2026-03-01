@@ -1,0 +1,51 @@
+name: Security Scan
+on: [push, pull_request]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          echo "Checking for requirements.txt..."
+          if [ -f "requirements.txt" ]; then
+            echo "requirements.txt found, installing dependencies..."
+            pip install -r requirements.txt
+          else
+            echo "No requirements.txt found"
+            exit 1
+          fi  # Important: add this 'fi'
+
+      - name: Run Bandit Report
+        uses: libertyy/py3-bandit-check@v2
+      - name: Save Bandit txt Report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          path: ${{ RUNNER.temp }}/_github_home/bandit_report.out
+
+
+      - name: Run Trivy vulnerability scanner
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -
+          trivy fs --scanners vuln,config . -f json -o trivy_report.json
+
+      - name: Upload Bandit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-report
+          path: bandit_report.json
+
+      - name: Upload Trivy report
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy_report.json

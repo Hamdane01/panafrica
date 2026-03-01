@@ -1,0 +1,16 @@
+#!/bin/bash
+celery -A app.utils.celery_config.celery_app worker \
+  --loglevel=info \
+  --concurrency=1 \
+  --max-tasks-per-child=20 \
+  --max-memory-per-child=100000 \
+  --time-limit=60 \
+  --soft-time-limit=45 \
+  --pool=prefork \
+  --queues=email_queue,default \
+  --optimization=fair \
+  --without-gossip \
+  --without-mingle \
+  --without-heartbeat \
+  --logfile=logs/celery_email.log \
+  --pidfile=pids/celery_email.pid

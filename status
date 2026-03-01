@@ -1,0 +1,13 @@
+#!/bin/bash
+echo "📊 Statut des services..."
+if pgrep -f "uvicorn main:app" > /dev/null; then
+    echo "✅ API Uvicorn: En cours"
+else
+    echo "❌ API Uvicorn: Arrêté"
+fi
+if pgrep -f "celery.*worker" > /dev/null; then
+    echo "✅ Email Worker: En cours"
+else
+    echo "❌ Email Worker: Arrêté"
+fi
+free -h | head -2

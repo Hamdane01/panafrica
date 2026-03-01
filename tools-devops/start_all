@@ -1,0 +1,21 @@
+#!/bin/bash
+echo "🚀 Démarrage API Campus Afrique + Email Worker..."
+mkdir -p logs pids
+echo "💾 Mémoire disponible:"
+free -h | head -2
+echo "📧 Démarrage Email Worker (arrière-plan)..."
+nohup nice -n 15 bash run_celery > /dev/null 2>&1 &
+EMAIL_PID=$!
+echo "   Email Worker PID: $EMAIL_PID"
+echo "⏳ Attente initialisation Email Worker..."
+sleep 3
+if kill -0 $EMAIL_PID 2>/dev/null; then
+    echo "✅ Email Worker démarré avec succès"
+else
+    echo "❌ Erreur démarrage Email Worker"
+    exit 1
+fi
+echo "🌐 Démarrage API Uvicorn (premier plan)..."
+echo "   Ctrl+C pour arrêter tous les services"
+trap 'echo ""; echo "🛑 Arrêt en cours..."; pkill -f celery; pkill -f uvicorn; exit' INT TERM
+bash run
